@@ -5,7 +5,7 @@ authors = ["Tauri Programme within The Commons Conservancy"]
 license = "MIT OR Apache-2.0"
 edition = "2024"
 repository = "https://github.com/tauri-apps/tauri-gstreamer-plugin"
-description = "Gstreamer plugin for Tauri's asset protocol"
+description = "Gstreamer plugin for Tauri's asset:// and tauri:// protocols"
 
 [dependencies]
 gstreamer = "0.25"
