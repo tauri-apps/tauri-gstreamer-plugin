@@ -6,7 +6,9 @@ use gst::glib;
 use gst::prelude::*;
 use gstreamer as gst;
 
+mod asset;
 mod imp;
+mod source;
 
 glib::wrapper! {
     pub struct TauriAsset(ObjectSubclass<imp::TauriAsset>)
