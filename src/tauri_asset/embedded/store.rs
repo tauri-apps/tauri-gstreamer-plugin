@@ -95,7 +95,7 @@ impl Media<'_> {
     }
 }
 
-/// The embedded media of the app this web process belongs to, opened once.
+/// The embedded media of the Tauri app that started this process, opened once.
 /// The error is cached too, since the environment does not change.
 pub fn store() -> Result<&'static Store, String> {
     static STORE: OnceLock<Result<Store, String>> = OnceLock::new();
@@ -122,7 +122,7 @@ mod tests {
 
     use super::*;
 
-    const GOLDEN: &[u8] = &[
+    const EXAMPLE_ENTRY_HEADER: &[u8] = &[
         b'T', b'A', b'U', b'R', b'I', b'M', b'E', b'D', // magic
         1, 0, 0, 0, // version
         1, 0, 0, 0, // count
@@ -155,23 +155,23 @@ mod tests {
 
     #[test]
     fn reads_entries_of_a_sealed_memfd() {
-        let fd = memfd_with(GOLDEN, true);
+        let fd = memfd_with(EXAMPLE_ENTRY_HEADER, true);
         let store = Store::open(&proc_path(&fd)).unwrap();
-        let slice = store.get("/a.mp3").unwrap();
-        assert_eq!(slice.len(), 3);
+        let media = store.get("/a.mp3").unwrap();
+        assert_eq!(media.len(), 3);
 
         let mut buf = [0u8; 10];
-        assert_eq!(slice.pread(0, &mut buf).unwrap(), 3);
+        assert_eq!(media.pread(0, &mut buf).unwrap(), 3);
         assert_eq!(&buf[..3], b"abc");
-        assert_eq!(slice.pread(1, &mut buf).unwrap(), 2);
+        assert_eq!(media.pread(1, &mut buf).unwrap(), 2);
         assert_eq!(&buf[..2], b"bc");
-        assert_eq!(slice.pread(3, &mut buf).unwrap(), 0);
-        assert_eq!(slice.pread(u64::MAX, &mut buf).unwrap(), 0);
+        assert_eq!(media.pread(3, &mut buf).unwrap(), 0);
+        assert_eq!(media.pread(u64::MAX, &mut buf).unwrap(), 0);
     }
 
     #[test]
     fn reads_no_further_than_the_buffer() {
-        let fd = memfd_with(GOLDEN, true);
+        let fd = memfd_with(EXAMPLE_ENTRY_HEADER, true);
         let store = Store::open(&proc_path(&fd)).unwrap();
         let mut buf = [0u8; 2];
         assert_eq!(store.get("/a.mp3").unwrap().pread(0, &mut buf).unwrap(), 2);
@@ -179,8 +179,8 @@ mod tests {
     }
 
     #[test]
-    fn unknown_keys_have_no_slice() {
-        let fd = memfd_with(GOLDEN, true);
+    fn unknown_keys_have_no_media() {
+        let fd = memfd_with(EXAMPLE_ENTRY_HEADER, true);
         let store = Store::open(&proc_path(&fd)).unwrap();
         assert!(store.get("/missing.mp3").is_none());
         assert!(store.get("a.mp3").is_none());
@@ -188,15 +188,15 @@ mod tests {
 
     #[test]
     fn refuses_an_unsealed_memfd() {
-        let fd = memfd_with(GOLDEN, false);
+        let fd = memfd_with(EXAMPLE_ENTRY_HEADER, false);
         let err = Store::open(&proc_path(&fd)).err().unwrap();
         assert!(err.contains("seal"), "{err}");
     }
 
     #[test]
     fn refuses_a_regular_file() {
-        let path = std::env::temp_dir().join(format!("tauriasset-golden-{}", std::process::id()));
-        std::fs::write(&path, GOLDEN).unwrap();
+        let path = std::env::temp_dir().join(format!("tauriasset-{}", std::process::id()));
+        std::fs::write(&path, EXAMPLE_ENTRY_HEADER).unwrap();
         let result = Store::open(Path::new(&path));
         let _ = std::fs::remove_file(&path);
         assert!(result.err().unwrap().contains("seal"));
@@ -204,7 +204,7 @@ mod tests {
 
     #[test]
     fn refuses_a_corrupt_memfd() {
-        let mut bytes = GOLDEN.to_vec();
+        let mut bytes = EXAMPLE_ENTRY_HEADER.to_vec();
         bytes[0] = b'X';
         let fd = memfd_with(&bytes, true);
         assert!(Store::open(&proc_path(&fd)).is_err());

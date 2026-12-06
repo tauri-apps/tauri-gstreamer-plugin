@@ -69,7 +69,7 @@ impl ElementImpl for TauriAsset {
             gst::subclass::ElementMetadata::new(
                 "Tauri Asset Source",
                 "Source/File",
-                "Reads files requested through Tauri's asset protocol",
+                "Reads media requested through Tauri's asset:// and tauri:// protocols",
                 "Tauri Programme within The Commons Conservancy",
             )
         });

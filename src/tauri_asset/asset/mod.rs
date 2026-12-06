@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-License-Identifier: MIT
 
-//! `asset://`: files on disk, read by path.
+//! Reads the files on disk that `asset://` URIs point to.
 
 mod file;
 
