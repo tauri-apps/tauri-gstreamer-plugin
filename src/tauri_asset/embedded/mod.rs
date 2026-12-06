@@ -7,3 +7,4 @@
 //! `TAURI_EMBEDDED_MEDIA` points to.
 
 mod format;
+mod store;
