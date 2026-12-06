@@ -7,6 +7,7 @@ use gst::prelude::*;
 use gstreamer as gst;
 
 mod asset;
+mod embedded;
 mod imp;
 mod source;
 
